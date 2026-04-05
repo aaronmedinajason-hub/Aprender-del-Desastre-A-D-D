@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería de Imágenes</title>
+  <style>
+    body {
+      background-color: #1b1919; /* Gris oscuro */
+      color: #cccccc;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light-theme {
+      background-color: #ffffff;
+      color: #333333;
+    }
+
+    header {
+      background-color: #222222;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.3s;
+    }
+
+    body.light-theme header {
+      background-color: #ffffe0; /* Pastel yellow */
+    }
+
+    .theme-switcher button {
+      background-color: #00ff00; /* Neon green */
+      color: #333;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+    }
+
+    body.light-theme .theme-switcher button {
+      background-color: #ffd700; /* Yellow */
+      color: #333;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      padding: 8px;
+      border: 1px solid #666;
+      background-color: #444;
+      color: #ccc;
+      border-radius: 4px;
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+
+    body.light-theme input[type="text"] {
+      background-color: #f9f9f9;
+      color: #333;
+      border-color: #ccc;
+    }
+
+    button {
+      background-color: #00ff00; /* Neon green */
+      color: #333;
+      border: none;
+      padding: 8px 16px;
+      margin-left: 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+    }
+
+    body.light-theme button {
+      background-color: #ffd700; /* Yellow */
+      color: #333;
+    }
+
+    .container {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+
+    main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #222;
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light-theme .sidebar {
+      background-color: #f0f0f0;
+      color: #333;
+    }
+
+    .image-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px 0;
+    }
+
+    .image-wall img {
+      width: 100%;
+      height: auto;
+      border: 2px solid #555;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .image-wall img:hover {
+      transform: scale(1.05);
+      border-color: #00ff00;
+    }
+
+    body.light-theme .image-wall img {
+      border-color: #ddd;
+    }
+
+    body.light-theme .image-wall img:hover {
+      border-color: #ffd700;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .pagination button {
+      background-color: #444;
+      color: #fff;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .pagination button:hover {
+      background-color: #00ff00;
+    }
+
+    body.light-theme .pagination button {
+      background-color: #eee;
+      color: #333;
+      border-color: #ccc;
+    }
+
+    body.light-theme .pagination button:hover {
+      background-color: #ffd700;
+    }
+
+    .pagination span {
+      color: #ccc;
+      font-size: 1rem;
+    }
+
+    body.light-theme .pagination span {
+      color: #333;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: #333;
+      color: #ccc;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 90%;
+      max-height: 90%;
+      overflow: auto;
+      text-align: center;
+      position: relative;
+      transition: background-color 0.3s, color 0.3s;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 768px) {
+      .modal-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      .modal img {
+        max-width: 100%;
+        max-height: 300px;
+      }
+    }
+
+    body.light-theme .modal-content {
+      background-color: #fff;
+      color: #333;
+    }
+
+    .modal img {
+      max-width: 400px;
+      max-height: 400px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      color: #aaa;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .close:hover {
+      color: #fff;
+    }
+
+    body.light-theme .close {
+      color: #333;
+    }
+
+    body.light-theme .close:hover {
+      color: #000;
+    }
+
+    .like-dislike {
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .like-dislike button {
+      background: none;
+      border: 2px solid #00ff00;
+      color: #00ff00;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .like-dislike button:hover {
+      background-color: #00ff00;
+      color: #333;
+    }
+
+    body.light-theme .like-dislike button {
+      border-color: #ffd700;
+      color: #ffd700;
+    }
+
+    body.light-theme .like-dislike button:hover {
+      background-color: #ffd700;
+      color: #333;
+    }
+
+    .like-dislike span {
+      font-size: 1.1rem;
+      color: #ccc;
+    }
+
+    body.light-theme .like-dislike span {
+      color: #333;
+    }
+
+    .comments {
+      margin-top: 30px;
+    }
+
+    .comments h3 {
+      margin-bottom: 15px;
+      color: #00ff00;
+    }
+
+    body.light-theme .comments h3 {
+      color: #ffd700;
+    }
+
+    .comments textarea {
+      width: 100%;
+      height: 80px;
+      padding: 10px;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #444;
+      color: #ccc;
+      resize: vertical;
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+
+    body.light-theme .comments textarea {
+      background-color: #f9f9f9;
+      color: #333;
+      border-color: #ccc;
+    }
+
+    .comments button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      background-color: #00ff00;
+      color: #333;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    body.light-theme .comments button {
+      background-color: #ffd700;
+    }
+
+    #commentsList {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    #commentsList p {
+      background-color: #444;
+      padding: 8px;
+      margin-bottom: 5px;
+      border-radius: 4px;
+      color: #ccc;
+    }
+
+    body.light-theme #commentsList p {
+      background-color: #f0f0f0;
+      color: #333;
+    }
+
+    /* Themes Section */
+    .themes-section {
+      margin-top: 50px;
+      padding: 20px 0;
+    }
+
+    .themes-section h2 {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #00ff00;
+      font-size: 2rem;
+    }
+
+    body.light-theme .themes-section h2 {
+      color: #ffd700;
+    }
+
+    .theme {
+      margin-bottom: 50px;
+    }
+
+    .theme h3 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ccc;
+      font-size: 1.5rem;
+    }
+
+    body.light-theme .theme h3 {
+      color: #333;
+    }
+
+    .theme-images {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      justify-items: center;
+    }
+
+    .theme-images img {
+      width: 100%;
+      max-width: 200px;
+      height: auto;
+      border: 2px solid #555;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .theme-images img:hover {
+      transform: scale(1.05);
+      border-color: #00ff00;
+    }
+
+    body.light-theme .theme-images img {
+      border-color: #ddd;
+    }
+
+    body.light-theme .theme-images img:hover {
+      border-color: #ffd700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="large grid centered square-grid">
+  <h2 class="text-xl">(A.D.D)</h2>Aprendiendo del desastre</div>
+    <div class="theme-switcher">
+      <button id="themeBtn">Cambiar a Tema Claro</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" placeholder="Buscar imágenes...">
+      <button>Buscar</button>
+      <button>Configuración</button>
+    </div>
+  </header>
+  <div class="container">
+    <main>
+      <div class="image-wall">
+        <img src="https://i.pinimg.com/1200x/23/3f/e7/233fe733add4c2eef4f22bde6ea46786.jpg" alt="Imagen 1" data-id="1">
+        <img src="https://i.pinimg.com/736x/04/a6/33/04a633d65d2764c8595eff8ef20b48a1.jpg" alt="Imagen 2" data-id="2">
+        <img src="https://i.pinimg.com/736x/42/ec/e9/42ece999aa08b5e1ac64aba35529cb5c.jpg" alt="Imagen 3" data-id="3">
+        <img src="https://i.pinimg.com/736x/e9/15/04/e91504c38100ba5404e1a3116b9248a0.jpg" alt="Imagen 4" data-id="4">
+        <img src="https://i.pinimg.com/1200x/00/b5/8a/00b58aaa27865a9e715e3ca125d600de.jpg" alt="Imagen 5" data-id="5">
+        <img src="https://i.pinimg.com/1200x/f0/b2/3a/f0b23a8041e15c750d0557eb34b19c71.jpg" alt="Imagen 6" data-id="6">
+        <img src="https://i.pinimg.com/736x/f1/fb/36/f1fb364a18498ac16fd986f38fffa199.jpg" alt="Imagen 7" data-id="7">
+        <img src="https://i.pinimg.com/736x/d6/20/47/d62047c5d2ebbe8e074bfd8a605a03ba.jpg" alt="Imagen 8" data-id="8">
+        <img src="https://i.pinimg.com/736x/13/b7/6f/13b76f652fe34ec6f34fc812df3343a8.jpg" alt="Imagen 9" data-id="9">
+        <img src="https://i.pinimg.com/1200x/29/a9/46/29a9468532a5f9fdd2fba7591c44ca9a.jpg" alt="Imagen 10" data-id="10">
+        <img src="https://i.pinimg.com/1200x/2f/6a/43/2f6a43ee175788791225fb72024d5f4b.jpg" alt="Imagen 11" data-id="11">
+        <img src="https://i.pinimg.com/1200x/36/88/86/368886fc5b11d6c592fdfae8928fa885.jpg" alt="Imagen 12" data-id="12">
+        <img src="https://i.pinimg.com/736x/f6/17/ea/f617ea2c93384a51e048c0260afa7cba.jpg" alt="Imagen 13" data-id="13">
+        <img src="https://i.pinimg.com/1200x/b8/f4/5a/b8f45abf4321f1f7b4657fef2249aaf7.jpg" alt="Imagen 14" data-id="14">
+      </div>
+      <div class="pagination">
+        <button id="prevBtn">« Anterior</button>
+        <span>Página <strong id="pageNumber">1</strong> de 3</span>
+        <button id="nextBtn">Siguiente »</button>
+      </div>
+
+      <!-- Themes Section -->
+      <section class="themes-section">
+        <h2>Explora Temas</h2>
+        <div class="theme">
+          <h3>Logotipos Bizarros</h3>
+          <div class="theme-images">
+            <img src="https://i.pinimg.com/736x/a2/ef/d1/a2efd1c2a1ab0361023ffaf6c400e45b.jpg" alt="Graphic Design 1" data-id="gd1">
+            <img src="https://i.pinimg.com/1200x/9c/0d/61/9c0d61b88b14ba58d7e3804b5888928a.jpg" alt="Graphic Design 2" data-id="gd2">
+            <img src="https://i.pinimg.com/1200x/78/12/da/7812da003aa56a854c9ba536c0a462ca.jpg" alt="Graphic Design 3" data-id="gd3">
+            <img src="https://i.pinimg.com/736x/7c/d3/5b/7cd35b78078201fac51262698e23f37c.jpg" alt="Graphic Design 4" data-id="gd4">
+          </div>
+        </div>
+        <div class="theme">
+          <h3>Dibujo</h3>
+          <div class="theme-images">
+            <img src="https://i.pinimg.com/1200x/56/1c/c4/561cc475cd7cc9eb8466449e2c296f92.jpg" alt="Ugly Drawing 1" data-id="ud1">
+            <img src="https://i.pinimg.com/736x/cc/98/0c/cc980c26cd08c284d38fbdd1cfb2cdcb.jpg" alt="Ugly Drawing 2" data-id="ud2">
+            <img src="https://i.pinimg.com/1200x/34/1b/3c/341b3c48d1ed2a6eb5e7351afb041eb5.jpg" alt="Ugly Drawing 3" data-id="ud3">
+            <img src="https://i.pinimg.com/1200x/28/00/39/280039191a641e43b92a1b1da129a0a2.jpg" alt="Ugly Drawing 4" data-id="ud4">
+          </div>
+        </div>
+        <div class="theme">
+          <h3>Creative Destruction</h3>
+          <div class="theme-images">
+            <img src="https://i.pinimg.com/736x/fc/bb/cd/fcbbcdf3cbaf993ceb72d91c249f3864.jpg" alt="Creative Destruction 1" data-id="cd1">
+            <img src="https://i.pinimg.com/1200x/31/58/64/31586467e73a9b0e41348bc76ef7143d.jpg" alt="Creative Destruction 2" data-id="cd2">
+            <img src="https://i.pinimg.com/1200x/92/21/7f/92217f9319be008cfac9e01de3b35e45.jpg" alt="Creative Destruction 3" data-id="cd3">
+            <img src="https://i.pinimg.com/1200x/cb/72/7c/cb727cb5ef78d5da463831d6e3dfec1a.jpg" alt="Creative Destruction 4" data-id="cd4">
+          </div>
+        </div>
+      </section>
+    </main>
+    <aside class="sidebar">
+      <h2>Quienes somos?</h2>
+      <p>Bienvenido a A.D.D o Aprendiendo del desastre un espacio online donde puedes explorar y mostrar tus creaciones sin miedo a juzguesy y malos tratos por que nada es malo si puedes aprender de ello y apreciar la belleza en la imperfección.</p>
+      <p>Características principales:</p>
+      <ul>
+        <li><strong>Vision:</strong> Permitir que creadores profesionales y aprendices tengan un mismo lugar para mostrar sus ideas.</li>
+        <li><strong>Ampliación de Imágenes:</strong> Aveces el mostrar incluso los errores al momento de crear mejora el crear una imagen para el publico.</li>
+        <li><strong>Interacción:</strong> Permitir dar like o dislike para mostrar tu apoyo o desagrado y permitir mandar comentarios anonimos sobre el contenido.</li>
+      </ul>
+      <p>¡Disfruta explorando creando y mostrando sin miedo al fallar por que todos aqui estamos aprendiendo del desastre!</p>
+    </aside>
+  </div>
+
+  <!-- Modal -->
+  <div id="imageModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <img id="modalImg" src="" alt="">
+      <div class="modal-right">
+        <div class="like-dislike">
+          <button id="likeBtn">👍 Like</button>
+          <button id="dislikeBtn">👎 Dislike</button>
+          <span id="likeCount">0</span> Likes, <span id="dislikeCount">0</span> Dislikes
+        </div>
+        <div class="comments">
+          <h3>Comentarios</h3>
+          <div id="commentsList"></div>
+          <textarea id="commentInput" placeholder="Deja tu comentario aquí..."></textarea>
+          <button id="submitComment">Enviar Comentario</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Pagination
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageNumber = document.getElementById('pageNumber');
+    let currentPage = 1;
+    const totalPages = 3;
+
+    function updatePagination() {
+      pageNumber.textContent = currentPage;
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        updatePagination();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        updatePagination();
+      }
+    });
+
+    updatePagination();
+
+    // Theme switcher
+    const themeBtn = document.getElementById('themeBtn');
+    const body = document.body;
+    let isDark = true;
+
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      if (isDark) {
+        body.classList.remove('light-theme');
+        themeBtn.textContent = 'Cambiar a Tema Claro';
+      } else {
+        body.classList.add('light-theme');
+        themeBtn.textContent = 'Cambiar a Tema Oscuro';
+      }
+    });
+
+    // Modal functionality
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    const closeBtn = document.querySelector('.close');
+    const likeBtn = document.getElementById('likeBtn');
+    const dislikeBtn = document.getElementById('dislikeBtn');
+    const likeCount = document.getElementById('likeCount');
+    const dislikeCount = document.getElementById('dislikeCount');
+    const commentInput = document.getElementById('commentInput');
+    const submitComment = document.getElementById('submitComment');
+    const commentsList = document.getElementById('commentsList');
+
+    let currentImageId = null;
+
+    // Load data from localStorage
+    function loadData(id) {
+      const data = JSON.parse(localStorage.getItem(`image_${id}`)) || { likes: 0, dislikes: 0, comments: [] };
+      likeCount.textContent = data.likes;
+      dislikeCount.textContent = data.dislikes;
+      commentsList.innerHTML = data.comments.map(comment => `<p>${comment}</p>`).join('');
+    }
+
+    // Save data to localStorage
+    function saveData(id, data) {
+      localStorage.setItem(`image_${id}`, JSON.stringify(data));
+    }
+
+    // Image click to open modal
+    document.querySelectorAll('.image-wall img, .theme-images img').forEach(img => {
+      img.addEventListener('click', () => {
+        currentImageId = img.dataset.id;
+        modalImg.src = img.src;
+        modal.style.display = 'flex';
+        loadData(currentImageId);
+      });
+    });
+
+    // Close modal
+    closeBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    // Like button
+    likeBtn.addEventListener('click', () => {
+      if (!currentImageId) return;
+      const data = JSON.parse(localStorage.getItem(`image_${currentImageId}`)) || { likes: 0, dislikes: 0, comments: [] };
+      data.likes++;
+      saveData(currentImageId, data);
+      loadData(currentImageId);
+    });
+
+    // Dislike button
+    dislikeBtn.addEventListener('click', () => {
+      if (!currentImageId) return;
+      const data = JSON.parse(localStorage.getItem(`image_${currentImageId}`)) || { likes: 0, dislikes: 0, comments: [] };
+      data.dislikes++;
+      saveData(currentImageId, data);
+      loadData(currentImageId);
+    });
+
+    // Submit comment
+    submitComment.addEventListener('click', () => {
+      if (!currentImageId || !commentInput.value.trim()) return;
+      const data = JSON.parse(localStorage.getItem(`image_${currentImageId}`)) || { likes: 0, dislikes: 0, comments: [] };
+      data.comments.push(commentInput.value.trim());
+      saveData(currentImageId, data);
+      loadData(currentImageId);
+      commentInput.value = '';
+    });
+  </script>
+</body>
+</html>
+<footer style="background:#222; color:#ccc; padding:20px 0; text-align:center; margin-top:40px; border-top:2px solid #00ff00;">
+  <div id="footer-icons" style="display:flex; justify-content:center; gap:40px; align-items:center;">
+    <img src="https://cdn-icons-png.flaticon.com/256/25/25231.png" alt="GitHub" style="width:48px; height:48px; cursor:pointer;" title="GitHub">
+    <img src="https://images.vexels.com/media/users/3/137380/isolated/lists/1b2ca367caa7eff8b45c09ec09b44c16-logotipo-de-icono-de-instagram.png" alt="Instagram" style="width:48px; height:48px; cursor:pointer;" title="Instagram">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/X_icon.svg/960px-X_icon.svg.png" alt="Twitter" style="width:48px; height:48px; cursor:pointer;" title="Twitter">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Gmail_icon_%282020%29.svg/3840px-Gmail_icon_%282020%29.svg.png" alt="Email" style="width:48px; height:48px; cursor:pointer;" title="Email">
+  </div>
+  <p style="margin-top:15px; color:#00ff00;">&copy; 2024 A.D.D - Aprendiendo del desastre</p>
+</footer>
+<script>
+  // Interactive footer icons
+  document.querySelectorAll('#footer-icons img').forEach(img => {
+    img.addEventListener('mouseenter', () => {
+      img.style.transform = 'scale(1.15)';
+      img.style.boxShadow = '0 0 10px #00ff00';
+      img.style.transition = 'transform 0.2s, box-shadow 0.2s';
+    });
+    img.addEventListener('mouseleave', () => {
+      img.style.transform = 'scale(1)';
+      img.style.boxShadow = 'none';
+    });
+    img.addEventListener('click', () => {
+      switch(img.alt) {
+        case 'GitHub':
+          window.open('https://github.com/', '_blank');
+          break;
+        case 'Instagram':
+          window.open('https://instagram.com/', '_blank');
+          break;
+        case 'Twitter':
+          window.open('https://twitter.com/', '_blank');
+          break;
+        case 'Email':
+          window.location.href = 'https://mail.google.com/';
+          break;
+      }
+    });
+  });
+</script>
